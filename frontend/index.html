@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuoteSpark - Professional Quotes in Seconds</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const API_URL = window.location.origin.includes('localhost') ? 'http://localhost:3001' : '';
+
+        // Icons component
+        const Icon = ({ name, size = 20, className = '' }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} width={size} height={size} className={className}></i>;
+        };
+
+        // Header Component
+        const Header = ({ onNewQuote, view, setView }) => (
+            <header className="gradient-bg text-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex justify-between items-center h-16">
+                        <div className="flex items-center space-x-3">
+                            <div className="bg-white/20 p-2 rounded-lg">
+                                <Icon name="file-text" size={24} />
+                            </div>
+                            <h1 className="text-2xl font-bold">QuoteSpark</h1>
+                        </div>
+                        <nav className="flex items-center space-x-4">
+                            <button 
+                                onClick={() => setView('dashboard')}
+                                className={`px-4 py-2 rounded-lg transition ${view === 'dashboard' ? 'bg-white/20' : 'hover:bg-white/10'}`}
+                            >
+                                My Quotes
+                            </button>
+                            <button 
+                                onClick={() => setView('landing')}
+                                className={`px-4 py-2 rounded-lg transition ${view === 'landing' ? 'bg-white/20' : 'hover:bg-white/10'}`}
+                            >
+                                Home
+                            </button>
+                            <button 
+                                onClick={onNewQuote}
+                                className="bg-white text-indigo-600 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition flex items-center space-x-2"
+                            >
+                                <Icon name="plus" size={18} />
+                                <span>New Quote</span>
+                            </button>
+                        </nav>
+                    </div>
+                </div>
+            </header>
+        );
+
+        // Landing Page
+        const LandingPage = ({ onStart }) => (
+            <div>
+                {/* Hero */}
+                <section className="gradient-bg text-white py-20">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                        <h2 className="text-5xl font-bold mb-6">Professional Quotes in Seconds</h2>
+                        <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+                            Stop wrestling with Word docs. Create beautiful, branded quotes and proposals 
+                            that win clients. No design skills needed.
+                        </p>
+                        <button 
+                            onClick={onStart}
+                            className="bg-white text-indigo-600 px-8 py-4 rounded-xl font-semibold text-lg hover:bg-gray-100 transition shadow-lg"
+                        >
+                            Create Your First Quote — Free
+                        </button>
+                        <p className="mt-4 text-white/70 text-sm">No signup required • Takes 2 minutes</p>
+                    </div>
+                </section>
+
+                {/* Features */}
+                <section className="py-20 bg-white">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="grid md:grid-cols-3 gap-8">
+                            <div className="text-center p-6">
+                                <div className="w-14 h-14 bg-indigo-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                    <Icon name="zap" size={28} className="text-indigo-600" />
+                                </div>
+                                <h3 className="text-xl font-semibold mb-2">Lightning Fast</h3>
+                                <p className="text-gray-600">Create professional quotes in under 2 minutes. No more wrestling with formatting.</p>
+                            </div>
+                            <div className="text-center p-6">
+                                <div className="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                    <Icon name="palette" size={28} className="text-purple-600" />
+                                </div>
+                                <h3 className="text-xl font-semibold mb-2">Beautiful Templates</h3>
+                                <p className="text-gray-600">Choose from multiple professionally designed templates that impress clients.</p>
+                            </div>
+                            <div className="text-center p-6">
+                                <div className="w-14 h-14 bg-pink-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                    <Icon name="download" size={28} className="text-pink-600" />
+                                </div>
+                                <h3 className="text-xl font-semibold mb-2">Instant PDF</h3>
+                                <p className="text-gray-600">Download your quote as a polished PDF, ready to send to clients immediately.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Pricing */}
+                <section className="py-20 bg-gray-50">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="text-center mb-12">
+                            <h2 className="text-3xl font-bold mb-4">Simple Pricing</h2>
+                            <p className="text-gray-600">Start free, upgrade when you need more</p>
+                        </div>
+                        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                            <div className="bg-white rounded-2xl p-8 shadow-sm">
+                                <h3 className="text-xl font-semibold mb-2">Free</h3>
+                                <p className="text-gray-600 mb-4">Perfect for trying it out</p>
+                                <div className="text-4xl font-bold mb-6">$0</div>
+                                <ul className="space-y-3 mb-8">
+                                    <li className="flex items-center text-gray-600"><Icon name="check" size={18} className="text-green-500 mr-2" /> 5 quotes per month</li>
+                                    <li className="flex items-center text-gray-600"><Icon name="check" size={18} className="text-green-500 mr-2" /> 2 templates</li>
+                                    <li className="flex items-center text-gray-600"><Icon name="check" size={18} className="text-green-500 mr-2" /> PDF export</li>
+                                </ul>
+                                <button onClick={onStart} className="w-full py-3 border-2 border-indigo-600 text-indigo-600 rounded-lg font-medium hover:bg-indigo-50 transition">
+                                    Get Started
+                                </button>
+                            </div>
+                            <div className="bg-white rounded-2xl p-8 shadow-lg ring-2 ring-indigo-600">
+                                <div className="flex justify-between items-start mb-2">
+                                    <h3 className="text-xl font-semibold">Pro</h3>
+                                    <span className="bg-indigo-600 text-white text-xs px-3 py-1 rounded-full">Popular</span>
+                                </div>
+                                <p className="text-gray-600 mb-4">For serious freelancers</p>
+                                <div className="text-4xl font-bold mb-6">$12<span className="text-lg text-gray-500">/month</span></div>
+                                <ul className="space-y-3 mb-8">
+                                    <li className="flex items-center text-gray-600"><Icon name="check" size={18} className="text-green-500 mr-2" /> Unlimited quotes</li>
+                                    <li className="flex items-center text-gray-600"><Icon name="check" size={18} className="text-green-500 mr-2" /> All templates</li>
+                                    <li className="flex items-center text-gray-600"><Icon name="check" size={18} className="text-green-500 mr-2" /> Custom branding</li>
+                                    <li className="flex items-center text-gray-600"><Icon name="check" size={18} className="text-green-500 mr-2" /> Quote tracking</li>
+                                </ul>
+                                <button onClick={onStart} className="w-full py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition">
+                                    Start Free Trial
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Footer */}
+                <footer className="bg-gray-900 text-white py-12">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                        <p className="text-gray-400">Built overnight with ❤️ for contractors and freelancers</p>
+                    </div>
+                </footer>
+            </div>
+        );
+
+        // Quote Form Component
+        const QuoteForm = ({ onSave, onCancel }) => {
+            const [step, setStep] = useState(1);
+            const [formData, setFormData] = useState({
+                company_name: '',
+                company_email: '',
+                company_phone: '',
+                client_name: '',
+                client_email: '',
+                project_title: '',
+                items: [{ description: '', quantity: 1, price: 0 }],
+                tax_rate: 0,
+                notes: '',
+                template: 'modern'
+            });
+
+            const addItem = () => {
+                setFormData({
+                    ...formData,
+                    items: [...formData.items, { description: '', quantity: 1, price: 0 }]
+                });
+            };
+
+            const updateItem = (index, field, value) => {
+                const newItems = [...formData.items];
+                newItems[index][field] = field === 'description' ? value : parseFloat(value) || 0;
+                setFormData({ ...formData, items: newItems });
+            };
+
+            const removeItem = (index) => {
+                setFormData({
+                    ...formData,
+                    items: formData.items.filter((_, i) => i !== index)
+                });
+            };
+
+            const calculateTotals = () => {
+                const subtotal = formData.items.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+                const taxAmount = subtotal * (formData.tax_rate / 100);
+                const total = subtotal + taxAmount;
+                return { subtotal, taxAmount, total };
+            };
+
+            const handleSubmit = async () => {
+                const { subtotal, taxAmount, total } = calculateTotals();
+                const data = { ...formData, subtotal, tax_amount: taxAmount, total };
+                
+                try {
+                    const response = await fetch(`${API_URL}/api/quotes`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    onSave(result.id);
+                } catch (error) {
+                    alert('Error creating quote: ' + error.message);
+                }
+            };
+
+            const { subtotal, taxAmount, total } = calculateTotals();
+
+            const templates = [
+                { id: 'modern', name: 'Modern', color: 'bg-gradient-to-br from-indigo-500 to-purple-600' },
+                { id: 'minimal', name: 'Minimal', color: 'bg-gradient-to-br from-gray-100 to-gray-300' },
+                { id: 'bold', name: 'Bold', color: 'bg-gradient-to-br from-gray-900 to-black' }
+            ];
+
+            return (
+                <div className="max-w-4xl mx-auto p-6">
+                    <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        {/* Progress */}
+                        <div className="bg-gray-50 px-6 py-4 border-b">
+                            <div className="flex items-center space-x-4">
+                                {[1, 2, 3].map((s) => (
+                                    <div key={s} className={`flex items-center ${s > 1 ? 'ml-4' : ''}`}>
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-medium ${
+                                            step === s ? 'bg-indigo-600 text-white' : 
+                                            step > s ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-500'
+                                        }`}>
+                                            {step > s ? <Icon name="check" size={16} /> : s}
+                                        </div>
+                                        <span className={`ml-2 text-sm ${step === s ? 'text-indigo-600 font-medium' : 'text-gray-500'}`}>
+                                            {s === 1 ? 'Your Info' : s === 2 ? 'Client & Project' : 'Line Items'}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="p-6">
+                            {step === 1 && (
+                                <div className="space-y-4">
+                                    <h3 className="text-xl font-semibold mb-4">Your Company Details</h3>
+                                    <div className="grid md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
+                                            <input
+                                                type="text"
+                                                value={formData.company_name}
+                                                onChange={(e) => setFormData({...formData, company_name: e.target.value})}
+                                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                                placeholder="Acme Construction"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                            <input
+                                                type="email"
+                                                value={formData.company_email}
+                                                onChange={(e) => setFormData({...formData, company_email: e.target.value})}
+                                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                                placeholder="you@company.com"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                                            <input
+                                                type="tel"
+                                                value={formData.company_phone}
+                                                onChange={(e) => setFormData({...formData, company_phone: e.target.value})}
+                                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                                placeholder="(555) 123-4567"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {step === 2 && (
+                                <div className="space-y-4">
+                                    <h3 className="text-xl font-semibold mb-4">Client & Project Details</h3>
+                                    <div className="grid md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Client Name</label>
+                                            <input
+                                                type="text"
+                                                value={formData.client_name}
+                                                onChange={(e) => setFormData({...formData, client_name: e.target.value})}
+                                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                                placeholder="John Smith"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Client Email</label>
+                                            <input
+                                                type="email"
+                                                value={formData.client_email}
+                                                onChange={(e) => setFormData({...formData, client_email: e.target.value})}
+                                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                                placeholder="client@email.com"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Project Title</label>
+                                        <input
+                                            type="text"
+                                            value={formData.project_title}
+                                            onChange={(e) => setFormData({...formData, project_title: e.target.value})}
+                                            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                            placeholder="Kitchen Renovation"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-3">Choose Template</label>
+                                        <div className="grid grid-cols-3 gap-4">
+                                            {templates.map(t => (
+                                                <button
+                                                    key={t.id}
+                                                    onClick={() => setFormData({...formData, template: t.id})}
+                                                    className={`p-4 rounded-xl border-2 transition ${
+                                                        formData.template === t.id ? 'border-indigo-600 bg-indigo-50' : 'border-gray-200 hover:border-gray-300'
+                                                    }`}
+                                                >
+                                                    <div className={`h-20 rounded-lg ${t.color} mb-2`}></div>
+                                                    <span className="text-sm font-medium">{t.name}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {step === 3 && (
+                                <div className="space-y-4">
+                                    <h3 className="text-xl font-semibold mb-4">Quote Items</h3>
+                                    {formData.items.map((item, index) => (
+                                        <div key={index} className="flex gap-3 items-start">
+                                            <div className="flex-1">
+                                                <input
+                                                    type="text"
+                                                    value={item.description}
+                                                    onChange={(e) => updateItem(index, 'description', e.target.value)}
+                                                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                                    placeholder="Item description"
+                                                />
+                                            </div>
+                                            <input
+                                                type="number"
+                                                value={item.quantity}
+                                                onChange={(e) => updateItem(index, 'quantity', e.target.value)}
+                                                className="w-20 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                                placeholder="Qty"
+                                                min="1"
+                                            />
+                                            <input
+                                                type="number"
+                                                value={item.price}
+                                                onChange={(e) => updateItem(index, 'price', e.target.value)}
+                                                className="w-28 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                                placeholder="Price"
+                                                min="0"
+                                                step="0.01"
+                                            />
+                                            <button 
+                                                onClick={() => removeItem(index)}
+                                                className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                                            >
+                                                <Icon name="trash-2" size={20} />
+                                            </button>
+                                        </div>
+                                    ))}
+                                    <button 
+                                        onClick={addItem}
+                                        className="flex items-center space-x-2 text-indigo-600 font-medium hover:text-indigo-700"
+                                    >
+                                        <Icon name="plus-circle" size={20} />
+                                        <span>Add Item</span>
+                                    </button>
+
+                                    <div className="grid md:grid-cols-2 gap-4 mt-6">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Tax Rate (%)</label>
+                                            <input
+                                                type="number"
+                                                value={formData.tax_rate}
+                                                onChange={(e) => setFormData({...formData, tax_rate: parseFloat(e.target.value) || 0})}
+                                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                                placeholder="0"
+                                                min="0"
+                                                max="100"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
+                                            <textarea
+                                                value={formData.notes}
+                                                onChange={(e) => setFormData({...formData, notes: e.target.value})}
+                                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                                rows="1"
+                                                placeholder="Payment terms, timeline, etc."
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-gray-50 p-4 rounded-lg mt-4">
+                                        <div className="flex justify-between text-sm">
+                                            <span>Subtotal:</span>
+                                            <span className="font-medium">${subtotal.toFixed(2)}</span>
+                                        </div>
+                                        <div className="flex justify-between text-sm mt-2">
+                                            <span>Tax ({formData.tax_rate}%):</span>
+                                            <span className="font-medium">${taxAmount.toFixed(2)}</span>
+                                        </div>
+                                        <div className="flex justify-between text-lg font-bold mt-2 pt-2 border-t">
+                                            <span>Total:</span>
+                                            <span className="text-indigo-600">${total.toFixed(2)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="bg-gray-50 px-6 py-4 border-t flex justify-between">
+                            <button 
+                                onClick={step === 1 ? onCancel : () => setStep(step - 1)}
+                                className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition"
+                            >
+                                {step === 1 ? 'Cancel' : 'Back'}
+                            </button>
+                            <button 
+                                onClick={step === 3 ? handleSubmit : () => setStep(step + 1)}
+                                className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
+                            >
+                                {step === 3 ? 'Create Quote' : 'Next'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard Component
+        const Dashboard = ({ onNewQuote, onViewQuote }) => {
+            const [quotes, setQuotes] = useState([]);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                fetchQuotes();
+            }, []);
+
+            const fetchQuotes = async () => {
+                try {
+                    const response = await fetch(`${API_URL}/api/quotes`);
+                    const data = await response.json();
+                    setQuotes(data);
+                } catch (error) {
+                    console.error('Error fetching quotes:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const downloadPDF = async (id) => {
+                window.open(`${API_URL}/api/quotes/${id}/pdf`, '_blank');
+            };
+
+            const deleteQuote = async (id) => {
+                if (!confirm('Delete this quote?')) return;
+                try {
+                    await fetch(`${API_URL}/api/quotes/${id}`, { method: 'DELETE' });
+                    fetchQuotes();
+                } catch (error) {
+                    alert('Error deleting quote');
+                }
+            };
+
+            if (loading) {
+                return <div className="text-center py-20">Loading...</div>;
+            }
+
+            return (
+                <div className="max-w-6xl mx-auto p-6">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-2xl font-bold">My Quotes</h2>
+                        <button 
+                            onClick={onNewQuote}
+                            className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition flex items-center space-x-2"
+                        >
+                            <Icon name="plus" size={18} />
+                            <span>New Quote</span>
+                        </button>
+                    </div>
+
+                    {quotes.length === 0 ? (
+                        <div className="text-center py-20 bg-white rounded-2xl shadow-sm">
+                            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Icon name="file-text" size={32} className="text-gray-400" />
+                            </div>
+                            <h3 className="text-xl font-semibold text-gray-600 mb-2">No quotes yet</h3>
+                            <p className="text-gray-500 mb-4">Create your first quote to get started</p>
+                            <button 
+                                onClick={onNewQuote}
+                                className="text-indigo-600 font-medium hover:text-indigo-700"
+                            >
+                                Create Quote →
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="grid gap-4">
+                            {quotes.map(quote => (
+                                <div key={quote.id} className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition">
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <h3 className="text-lg font-semibold">{quote.project_title || 'Untitled Project'}</h3>
+                                            <p className="text-gray-600">{quote.client_name} • {quote.company_name}</p>
+                                            <div className="flex items-center space-x-4 mt-2 text-sm text-gray-500">
+                                                <span>#{quote.id.slice(0, 8).toUpperCase()}</span>
+                                                <span>•</span>
+                                                <span>{new Date(quote.created_at).toLocaleDateString()}</span>
+                                                <span>•</span>
+                                                <span className={`px-2 py-1 rounded-full text-xs ${
+                                                    quote.status === 'sent' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
+                                                }`}>
+                                                    {quote.status}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <div className="text-2xl font-bold text-indigo-600">
+                                                ${parseFloat(quote.total || 0).toFixed(2)}
+                                            </div>
+                                            <div className="flex space-x-2 mt-2">
+                                                <button 
+                                                    onClick={() => downloadPDF(quote.id)}
+                                                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+                                                    title="Download PDF"
+                                                >
+                                                    <Icon name="download" size={18} />
+                                                </button>
+                                                <button 
+                                                    onClick={() => deleteQuote(quote.id)}
+                                                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                                                    title="Delete"
+                                                >
+                                                    <Icon name="trash-2" size={18} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // Success View
+        const SuccessView = ({ quoteId, onBack }) => (
+            <div className="max-w-2xl mx-auto p-6 text-center">
+                <div className="bg-white rounded-2xl shadow-lg p-12">
+                    <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Icon name="check" size={40} className="text-green-600" />
+                    </div>
+                    <h2 className="text-3xl font-bold mb-4">Quote Created!</h2>
+                    <p className="text-gray-600 mb-8">Your professional quote is ready to download and send to your client.</p>
+                    <div className="flex justify-center space-x-4">
+                        <a 
+                            href={`${API_URL}/api/quotes/${quoteId}/pdf`}
+                            target="_blank"
+                            className="bg-indigo-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-indigo-700 transition flex items-center space-x-2"
+                        >
+                            <Icon name="download" size={20} />
+                            <span>Download PDF</span>
+                        </a>
+                        <button 
+                            onClick={onBack}
+                            className="px-6 py-3 border border-gray-300 rounded-lg font-medium hover:bg-gray-50 transition"
+                        >
+                            Create Another
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // Main App
+        const App = () => {
+            const [view, setView] = useState('landing');
+            const [createdQuoteId, setCreatedQuoteId] = useState(null);
+
+            const handleQuoteCreated = (id) => {
+                setCreatedQuoteId(id);
+                setView('success');
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-50">
+                    <Header 
+                        onNewQuote={() => setView('create')} 
+                        view={view}
+                        setView={setView}
+                    />
+                    
+                    {view === 'landing' && (
+                        <LandingPage onStart={() => setView('create')} />
+                    )}
+                    
+                    {view === 'dashboard' && (
+                        <Dashboard 
+                            onNewQuote={() => setView('create')}
+                            onViewQuote={(id) => console.log('view', id)}
+                        />
+                    )}
+                    
+                    {view === 'create' && (
+                        <QuoteForm 
+                            onSave={handleQuoteCreated}
+                            onCancel={() => setView('landing')}
+                        />
+                    )}
+                    
+                    {view === 'success' && (
+                        <SuccessView 
+                            quoteId={createdQuoteId}
+                            onBack={() => setView('dashboard')}
+                        />
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
